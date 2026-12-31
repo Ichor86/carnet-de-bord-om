@@ -715,11 +715,56 @@
       return !!t.doneAt && periodKey(t.recurrence) === t.donePeriod;
     }
 
+    // Sauvegarde automatique : garde les 3 derniers backups
+    const BACKUP_KEY_PREFIX = 'office_ops_backup_';
+    const MAX_BACKUPS = 3;
+    let lastBackupAt = 0;
+    const BACKUP_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+    function createBackup() {
+      if (IS_READER || IS_DEMO) return;
+      const now = Date.now();
+      const backupKey = BACKUP_KEY_PREFIX + now;
+      try {
+        store.set(backupKey, JSON.stringify(state));
+        lastBackupAt = now;
+        // Nettoie les vieux backups
+        const keys = Object.keys(localStorage).filter(k => k.startsWith(BACKUP_KEY_PREFIX)).sort();
+        while (keys.length > MAX_BACKUPS) {
+          const oldKey = keys.shift();
+          store.remove(oldKey);
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function listBackups() {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith(BACKUP_KEY_PREFIX)).sort().reverse();
+      return keys.map(k => ({
+        key: k,
+        date: new Date(parseInt(k.replace(BACKUP_KEY_PREFIX, ''))),
+        data: JSON.parse(store.get(k) || '{}')
+      }));
+    }
+
+    function restoreBackup(backupKey) {
+      if (IS_READER) return;
+      const data = store.get(backupKey);
+      if (!data) { toast('Backup introuvable'); return; }
+      try {
+        const parsed = JSON.parse(data);
+        state = normalizeState(parsed);
+        saveState('Restauration d\'un backup', { noCount: true });
+        toast('Backup restauré');
+      } catch (e) { toast('Backup invalide'); }
+    }
+
     function saveState(logMessage, opts = {}) {
       if (IS_READER) { renderAll(); return; }
       state.logs = []; // pas d'historique conservé
       state.items.forEach(migrateItem);
       if (!opts.noCount && !remote.owner) state.meta = { ...(state.meta || {}), changes: ((state.meta && state.meta.changes) || 0) + 1 };
+      // Backup automatique toutes les 5 minutes
+      if (Date.now() - lastBackupAt > BACKUP_INTERVAL) createBackup();
       store.set(STORAGE_KEY, JSON.stringify(state));
       if (HOSTED && remote.owner && remote.ready) queueRemoteSave();
       autoQueue();
@@ -6536,3 +6581,33 @@
     }
     (function () { const _ra = renderAll; renderAll = function () { _ra(); omKpiRender(); }; })();
     omKpiRender();
+
+    // Backup périodique toutes les 5 minutes (même sans modification)
+    setInterval(() => {
+      if (!IS_READER && !IS_DEMO && Date.now() - lastBackupAt > BACKUP_INTERVAL) {
+        createBackup();
+      }
+    }, BACKUP_INTERVAL);
+
+    // Modale des backups
+    function showBackupsModal() {
+      const backups = listBackups();
+      const box = document.getElementById('backupsList');
+      if (!box) return;
+      if (backups.length === 0) {
+        box.innerHTML = '<p class="item-sub">Aucun backup pour le moment. Les backups sont créés automatiquement toutes les 5 minutes.</p>';
+      } else {
+        box.innerHTML = backups.map(b => {
+          const dateStr = b.date.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          const itemCount = (b.data.items || []).length;
+          return `<div class="item-row" style="margin-bottom:8px;">
+            <div class="item-main">
+              <span class="item-title">Backup du ${dateStr}</span>
+              <span class="item-sub">${itemCount} fiche(s)</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="restoreBackup('${b.key}')">Restaurer</button>
+          </div>`;
+        }).join('');
+      }
+      openModal('backupsModal');
+    }

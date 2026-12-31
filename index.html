@@ -592,10 +592,12 @@ h1{font-size:clamp(44px,8.5vw,104px);line-height:.95;margin:0 0 18px;letter-spac
           <div class="item-list">
           <div class="item-row edit-only">
             <div class="item-main">
-              <span class="item-title">☁️ Sauvegarde automatique (Google Drive)</span>
-              <span class="item-sub" id="autoSaveInfo"></span>
+              <span class="item-title">💾 Sauvegarde automatique (locale)</span>
+              <span class="item-sub" id="autoSaveInfo">Sauvegarde automatique toutes les 5 minutes. 3 derniers backups conservés.</span>
             </div>
-            <div id="autoSaveBox" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            <div id="autoSaveBox" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="showBackupsModal()">📋 Voir les backups</button>
+            </div>
           </div>
 <div class="item-row">
             <div class="item-main">
@@ -1233,6 +1235,18 @@ h1{font-size:clamp(44px,8.5vw,104px);line-height:.95;margin:0 0 18px;letter-spac
         <button type="button" class="btn btn-secondary" id="confirmCancel">Annuler</button>
         <button type="button" class="btn btn-primary" id="confirmOk">Confirmer</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUPS -->
+  <div class="modal-backdrop" id="backupsModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>Sauvegardes automatiques</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('backupsModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:16px;">Les 3 dernières sauvegardes automatiques (toutes les 5 minutes). Restaure une version précédente si besoin.</p>
+      <div id="backupsList"></div>
     </div>
   </div>
 
