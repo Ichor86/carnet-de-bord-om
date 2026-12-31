@@ -5439,6 +5439,8 @@
       return '';
     }
     function renderAutoSave() {
+      // Désactivé : on utilise notre propre système de backup local
+      return;
       const box = document.getElementById('autoSaveBox');
       if (!box) return;
       const row = box.closest('.item-row');
