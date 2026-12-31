@@ -1,0 +1,18 @@
+{
+  "name": "Carnet de bord OM",
+  "short_name": "Carnet OM",
+  "description": "Pilotage personnel d'Office Manager : demandes, contrats, matériel, budgets, parcours des salariés, urgences.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#190bd5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23473cdd%22/%3E%3Cstop offset=%221%22 stop-color=%22%231409a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22url%28%23a%29%22/%3E%3Crect x=%22.75%22 y=%22.75%22 width=%2298.5%22 height=%2298.5%22 rx=%2221.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.22%22 stroke-width=%221.5%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2231%22 cy=%2250%22 r=%2214%22/%3E%3Cpath d=%22M61 64.5V35.5L72 51.74L83 35.5V64.5%22/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Évite l'affichage furtif de l'interface brute au rechargement : la page reste masquée
+    // jusqu'au premier rendu (thème appliqué tout de suite, filet de sécurité à 3 s)
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('booting');
+      try { var t = localStorage.getItem('office_ops_theme'); if (t === 'dark' || t === 'light') d.setAttribute('data-theme', t); } catch (e) {}
+      setTimeout(function () { d.classList.remove('booting'); }, 3000);
+    })();
+  </script>
+  <style>html.booting { background: #f6f7fb; } @media (prefers-color-scheme: dark) { html.booting:not([data-theme="light"]) { background: #0b0d13; } } html.booting[data-theme="dark"] { background: #0b0d13; } html.booting body { visibility: hidden; }</style>
+  <title>Carnet de bord OM</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23473cdd%22/%3E%3Cstop offset=%221%22 stop-color=%22%231409a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22url%28%23a%29%22/%3E%3Crect x=%22.75%22 y=%22.75%22 width=%2298.5%22 height=%2298.5%22 rx=%2221.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.22%22 stroke-width=%221.5%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2231%22 cy=%2250%22 r=%2214%22/%3E%3Cpath d=%22M61 64.5V35.5L72 51.74L83 35.5V64.5%22/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="omTouch" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23473cdd%22/%3E%3Cstop offset=%221%22 stop-color=%22%231409a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22url%28%23a%29%22/%3E%3Crect x=%22.75%22 y=%22.75%22 width=%2298.5%22 height=%2298.5%22 rx=%2221.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.22%22 stroke-width=%221.5%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2231%22 cy=%2250%22 r=%2214%22/%3E%3Cpath d=%22M61 64.5V35.5L72 51.74L83 35.5V64.5%22/%3E%3C/g%3E%3C/svg%3E" />
+  <meta name="theme-color" id="omTheme" content="#190bd5" />
+  <meta name="application-name" content="Carnet de bord OM" />
+  <meta name="apple-mobile-web-app-title" content="Carnet OM" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+<style id="omPhotoCss">
+.brand-photo{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:12px;flex:none;display:block}
+.brand-photo .brand-logo{display:block;object-fit:cover;overflow:hidden}
+.brand-photo .brand-logo svg{width:100%;height:100%;display:block}
+.brand-photo::after{content:"✎";position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:12px;display:grid;place-items:center;opacity:0;transition:opacity .15s;box-shadow:0 0 0 2px var(--surface,#fff)}
+.brand-photo:hover::after,.brand-photo:focus-visible::after{opacity:1}
+@media (hover:none){.brand-photo::after{opacity:1}}
+.brand-photo[disabled]{cursor:default}.brand-photo[disabled]::after{display:none}
+.om-ph-ov{position:fixed;inset:0;background:rgba(10,12,20,.55);display:grid;place-items:center;z-index:9999;padding:16px}
+.om-ph-box{background:var(--surface,#fff);color:var(--text,#141722);border:1px solid var(--border,#d9dce6);border-radius:20px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.om-ph-box h2{margin:0 0 6px;font-size:20px}.om-ph-box p{margin:0 0 14px;font-size:14px;color:var(--text-muted,#5e6475)}
+.om-ph-prev{width:132px;height:132px;margin:0 auto 14px;border-radius:26px;overflow:hidden;border:2px dashed var(--border,#d9dce6);display:grid;place-items:center}
+.om-ph-prev.drag{border-color:var(--accent);background:var(--surface-2,#f4f5f8)}
+.om-ph-prev img,.om-ph-prev svg{width:100%;height:100%;display:block;object-fit:cover}
+.om-ph-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<style id="omKitCss">
+.om-kit .om-ph-box{width:min(780px,100%);max-height:92vh;overflow:auto}
+.om-kit h3{margin:16px 0 8px;font-size:15px}.om-kit .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.om-kit label{font-size:12px;color:var(--text-muted,#5e6475);display:block}.om-kit textarea.form-control{min-height:150px;font-size:13px;line-height:1.45}
+.om-kit .blk{border:1px solid var(--border,#d9dce6);border-radius:14px;padding:12px;margin-bottom:10px}
+.om-kit .blk header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.om-kit .warn{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--surface-2,#f4f5f8);margin:8px 0}
+</style>
+<style id="omWeekCss">
+.om-add{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:14px}
+@media(max-width:800px){.om-add{grid-template-columns:1fr 1fr}}
+.om-grp{margin-top:12px}.om-grp h3{font-size:13px;margin:0 0 6px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.om-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--surface)}
+.om-row .t{flex:1;min-width:0}.om-row .m{font-size:12px;color:var(--text-muted)}
+.om-row.late{border-left:4px solid #E11D74}.om-row.today{border-left:4px solid #F2994A}
+.om-x{border:0;background:none;cursor:pointer;color:var(--text-muted);font-size:16px}
+.om-empty{font-size:13px;color:var(--text-muted)}
+</style>
+<style id="omA11yCss">
+:root{--accent-t:color-mix(in srgb,var(--accent) 72%,#000);--success-t:#047857;--warning-t:#b45309;--danger-t:#b91c1c;--on-accent:#fff;color-scheme:light}
+:root[data-theme="dark"]{--accent-t:color-mix(in srgb,var(--accent) 38%,#fff);--success-t:#34d399;--warning-t:#fbbf24;--danger-t:#f87171;color-scheme:dark;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent-t:color-mix(in srgb,var(--accent) 38%,#fff);--success-t:#34d399;--warning-t:#fbbf24;--danger-t:#f87171;color-scheme:dark;}}
+:root[data-theme="dark"] input[type=date]::-webkit-calendar-picker-indicator{filter:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=date]::-webkit-calendar-picker-indicator{filter:none}}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1}
+:focus-visible{outline:3px solid var(--accent-t);outline-offset:2px}
+.btn-sm,.rm-btn,.om-x,.nav-btn{min-height:32px;min-width:32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<style id="omScrollCss">
+/* Onglets : plus aucun mot coupé, on fait défiler avec la barre */
+.sub-nav{scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;scroll-snap-type:x proximity;padding-bottom:8px}
+.sub-nav::-webkit-scrollbar{display:block;height:6px}
+.sub-nav::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:6px}
+.sub-nav::-webkit-scrollbar-track{background:transparent}
+.sub-btn,.space-btn{flex:0 0 auto;white-space:nowrap;scroll-snap-align:center}
+.bottom-nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+.bottom-nav::-webkit-scrollbar{display:none}
+.bottom-nav .space-btn{flex:1 0 auto;min-width:68px}
+.bottom-nav .space-btn .sp-lb{overflow:visible;text-overflow:clip;white-space:nowrap}
+/* Contenus trop larges : on les fait glisser vers la droite */
+.check-item,.om-step,.om-row,.item-row{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent}
+.check-item::-webkit-scrollbar,.om-step::-webkit-scrollbar,.om-row::-webkit-scrollbar,.item-row::-webkit-scrollbar{height:6px}
+.check-item::-webkit-scrollbar-thumb,.om-step::-webkit-scrollbar-thumb,.om-row::-webkit-scrollbar-thumb,.item-row::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:6px}
+.check-item > span[style*="flex:1"],.om-row .t{min-width:210px}
+.check-item > *,.om-row > *,.om-step > *{flex-shrink:0}
+.check-item > span[style*="flex:1"],.om-row .t{flex-shrink:1}
+.rec-badge{white-space:nowrap}
+.om-step .form-control{flex:0 0 170px}
+div:has(> table.bt){overflow-x:auto;scrollbar-width:thin}
+.check-wrap{overflow:visible}
+.check-wrap .check-item{border-radius:12px}
+</style>
+<style id="omFourCss">
+#omPrint{display:none}
+@media print{body>*:not(#omPrint){display:none!important}#omPrint{display:block!important;color:#000;background:#fff;font:14px/1.5 system-ui,sans-serif}#omPrint h1{font-size:22px;margin:0 0 4px}#omPrint section{break-inside:avoid;border:1px solid #999;border-radius:8px;padding:10px 14px;margin:0 0 12px}#omPrint h2{margin:0 0 6px;font-size:16px}#omPrint ol{margin:6px 0 0 18px}}
+</style>
+<style id="omKpiCss">
+.om-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.om-sub{margin:18px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.om-k{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--surface)}
+.om-k h4{margin:0 0 6px;font-size:14px}.om-big{font-size:30px;font-weight:800;line-height:1.1}
+.om-k .m{font-size:12px;color:var(--text-muted);margin-top:4px}
+.om-chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.om-chip.ok{background:color-mix(in srgb,var(--success-t) 18%,transparent);color:var(--success-t)}
+.om-chip.warn{background:color-mix(in srgb,var(--warning-t) 18%,transparent);color:var(--warning-t)}
+.om-chip.bad{background:color-mix(in srgb,var(--danger-t) 18%,transparent);color:var(--danger-t)}
+.om-chip.neutral{background:var(--surface-2);color:var(--text-muted)}
+.om-spark{width:100%;height:46px;display:block;margin-top:8px}
+.om-bar{height:8px;border-radius:8px;background:var(--surface-2);margin:8px 0}.om-bar>i{display:block;height:100%;border-radius:8px}
+</style>
+</head>
+<body>
+  <noscript><style>
+body>*:not(noscript){display:none!important}
+html,body{margin:0;background:#16111d}
+#qc{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:7vh 8vw;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;color:#fff;
+background-color:#16111d;background-image:radial-gradient(circle at 88% 92%,rgba(25,11,213,.55),transparent 45%),linear-gradient(125deg,#16111d 0%,#190bd555 42%,#190bd5cc 72%,#190bd5 100%)}
+.qc-top{display:flex;align-items:center;gap:14px}
+.qc-logo svg{width:100%;height:100%;display:block}.qc-logo{width:52px;height:52px;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.qc-tag{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+h1{font-size:clamp(44px,8.5vw,104px);line-height:.95;margin:0 0 18px;letter-spacing:-.03em;font-weight:800}
+.qc-sub{font-size:clamp(17px,2.1vw,24px);opacity:.85;max-width:30em;margin:0 0 30px;line-height:1.4}
+.qc-chips{display:flex;flex-wrap:wrap;gap:10px}
+.qc-chips span{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
+.qc-foot{display:flex;justify-content:space-between;font-size:14px;opacity:.7;gap:20px;flex-wrap:wrap}
+</style>
+<div id="qc">
+ <div class="qc-top"><span class="qc-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#473cdd"/><stop offset="1" stop-color="#1409a6"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#a)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="21.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="31" cy="50" r="14"/><path d="M61 64.5V35.5L72 51.74L83 35.5V64.5"/></g></svg></span><span class="qc-tag">Office Management</span></div>
+ <div><h1>Carnet de bord OM</h1>
+ <p class="qc-sub">Piloter le quotidien du bureau au même endroit : demandes, arrivées et départs, contrats, budget, matériel et événements.</p>
+ <div class="qc-chips"><span>📊 Pilotage</span><span>🏢 Bâtiment</span><span>👥 Équipe</span><span>💻 IT</span><span>📄 Contrats &amp; finances</span><span>📦 Stockage</span><span>🚗 Parc auto</span></div></div>
+ <div class="qc-foot"><span>Carnet de bord OM</span><span>Ouvrir dans Chrome pour commencer</span></div>
+</div>
+</noscript>
+  <div class="container">
+    <!-- Pill Navigation -->
+    <div class="nav-wrapper">
+      <nav class="pill-nav" aria-label="Navigation principale">
+        <div class="brand-pill" role="button" tabindex="0" title="Retour à la synthèse" aria-label="Carnet de bord OM, retour à la synthèse" onclick="switchTab('accueil')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('accueil');}">
+          <button type="button" class="brand-photo" id="brandPhoto" onclick="event.stopPropagation();omPhotoOpen()" onkeydown="event.stopPropagation()" aria-label="Modifier la photo du carnet" title="Modifier la photo"></button>
+          <span class="brand-name">Carnet de bord OM</span>
+        </div>
+        <div class="space-nav" id="spaceNav"></div>
+        <div class="nav-tools">
+          <select class="form-control site-select" id="siteFilter" onchange="setSiteFilter(this.value)" aria-label="Filtrer par site" style="display:none;"></select>
+          <span class="sync-pill" id="syncPill"></span>
+          <button class="nav-btn nav-search" type="button" onclick="openSearch()" title="Rechercher (touche /)" aria-label="Rechercher">🔍</button>
+          <button class="nav-btn nav-print" type="button" onclick="printView()" title="Imprimer cette vue / version PDF" aria-label="Imprimer cette vue">🖨️</button>
+          <button class="nav-btn nav-gear owner-only" type="button" data-tab="parametres" onclick="switchTab('parametres')" title="Paramètres" aria-label="Paramètres">⚙️</button>
+        </div>
+      </nav>
+    </div>
+    <div class="sub-nav" id="subNav"></div>
+    <div class="print-only" id="printHead"><h1 id="printTitle"></h1><span class="item-sub" id="printDate"></span></div>
+
+    <div class="notice-bar info demo-banner" id="demoBanner" style="display:none;"></div>
+    <div class="readonly-banner" id="readonlyBanner">
+      Aperçu de la vue lecteur — les modifications sont désactivées.
+    </div>
+
+    <!-- Hero Banner -->
+    <header class="hero">
+      <div class="hero-content">
+        <div class="hero-badge" id="heroBadge">Tableau de bord interne · 2026</div>
+        <div class="hero-title-row">
+          <button type="button" class="hero-photo" id="heroPhoto" title="Changer la photo" aria-label="Changer la photo" onclick="pickHeroPhoto()" hidden></button>
+          <h1 id="heroTitle">Carnet de bord OM</h1>
+        </div>
+        <input type="file" id="heroPhotoInput" accept="image/*" hidden onchange="heroPhotoChosen(event)" />
+        <p id="heroSubtitle"></p>
+        <div id="heroTop"></div>
+        <div class="hero-chips" id="heroChips"></div>
+
+      </div>
+      <div class="hero-rail" id="heroRail"></div>
+    </header>
+
+    <!-- TAB 1: ACCUEIL / SYNTHÈSE -->
+    <section id="tab-accueil" class="tab-panel active">
+      <div id="noticeArea"></div>
+      <div class="grid-4 kpi-grid" id="kpiGrid"></div>
+      <div id="focusCard"></div>
+      <div id="waitCard"></div>
+
+
+      <div class="card" id="omKpiCard" style="margin-bottom: 18px;">
+        <div class="section-head"><div><h2>Indicateurs</h2><p class="om-empty">Cible en pointillés, réel en trait plein. Calculé à partir de tes fiches.</p></div></div>
+        <div class="om-kpis" id="omKpis"></div>
+        <h3 class="om-sub">Santé par espace</h3>
+        <div class="om-kpis" id="omHealth"></div>
+      </div>
+
+      <div class="card" id="omWeekCard" style="margin-bottom: 18px;">
+        <div class="section-head"><div><h2>Ma semaine</h2><p class="om-empty">Tâches, routines et relances. Raccourci : touche T pour ajouter.</p></div></div>
+        <div class="om-add" id="omAdd">
+          <input class="form-control" id="omTitle" placeholder="Nouvelle tâche (Entrée pour ajouter)" />
+          <input class="form-control" type="date" id="omDue" />
+          <input class="form-control" id="omOwner" list="omOwners" placeholder="Responsable" /><datalist id="omOwners"></datalist>
+          <select class="form-control" id="omRec"><option value="">Une fois</option><option value="w">Chaque semaine</option><option value="m">Chaque mois</option><option value="q">Chaque trimestre</option><option value="y">Chaque année</option></select>
+          <button type="button" class="btn btn-primary btn-sm" onclick="omTask('add')">Ajouter</button>
+        </div>
+        <div id="omWeekList"></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div>
+            <h2>À traiter en priorité</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openRecap()">Récap de la semaine</button>
+        </div>
+        <div class="item-list" id="urgentList"></div>
+      </div>
+
+      <div class="card" id="clSummaryCard" style="margin-bottom: 18px; display:none;">
+        <div class="section-head">
+          <div>
+            <h2>Checklists en cours</h2>
+            <p>Onboardings, offboardings et projets pas encore terminés.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('checklists')">Toutes les checklists</button>
+        </div>
+        <div class="item-list" id="clSummaryList"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB: CALENDRIER -->
+    <section id="tab-calendrier" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>Horizon 90 jours</h2>
+            <p>Préavis, échéances, contrôles, renouvellements et événements, classés par urgence.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportIcs()" title="Télécharge un fichier .ics à ouvrir dans Outlook, Google Agenda ou Apple Calendrier">📅 Ajouter à l’agenda</button>
+        </div>
+        <div class="hz-grid" id="horizonCols"></div>
+      </div>
+      <div class="card">
+        <div class="cal-head">
+          <h2 id="calTitle">Calendrier</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCalendar(-1)" aria-label="Mois précédent">‹</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCalendar(0)">Aujourd'hui</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCalendar(1)" aria-label="Mois suivant">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend" id="calLegend"></div>
+      </div>
+      <div class="card" style="margin-top:18px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 id="calListTitle">Ce mois-ci</h2>
+            <p id="calListSub">Échéances, limites de préavis, renouvellements et événements.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="calClearDay" style="display:none;" onclick="selectCalDay(null)">Tout le mois</button>
+        </div>
+        <div class="item-list" id="calList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: BUDGETS -->
+    <section id="tab-budgets" class="tab-panel">
+      <div class="card" id="monthCard" style="margin-bottom: 18px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 id="monthTitle">Mois par mois</h2>
+            <p>Le consommé de chaque famille face au prévu, mois par mois ou trimestre par trimestre.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftMonthView(-1)" aria-label="Mois précédent">‹</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftMonthView(0)">Ce mois-ci</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shiftMonthView(1)" aria-label="Mois suivant">›</button>
+          </div>
+        </div>
+        <div id="monthAlerts"></div>
+        <div class="bud-list" id="monthRows"></div>
+      </div>
+      <div class="card" id="budgetCard" style="margin-bottom: 18px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 id="budgetTitle">Budgets</h2>
+            <p id="budgetSub">Ce qui est dépensé, engagé et prévu sur chaque famille.</p>
+            <p class="budget-run" id="budgetRun"></p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm edit-only" onclick="openBudgetModal()">Régler les familles</button>
+        </div>
+        <div class="bud-list" id="budgetRows"></div>
+        <div class="bud-figs" style="margin-top:12px;" id="budgetLegend"></div>
+      </div>
+      <div class="card" id="budgetTableCard" style="margin-bottom: 18px; display:none;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>Tableau de l'exercice</h2>
+            <p>Le réel et le prévu de chaque famille sur toute l'année budgétaire.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="seg-sm" id="budgetTableMode"><button type="button" data-m="month" onclick="setBudgetTableMode('month')">Mois</button><button type="button" data-m="quarter" onclick="setBudgetTableMode('quarter')">Trimestres</button></div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportBudgetTable()">Exporter (CSV)</button>
+          </div>
+        </div>
+        <div class="bt-wrap" id="budgetTable"></div>
+      </div>
+      <div class="card" id="paymentsCard" style="margin-bottom: 18px; display:none;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>Décaissements à venir</h2>
+            <p>Ce qui va être payé dans les 90 prochains jours.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportPayments()">Exporter (CSV)</button>
+        </div>
+        <div class="pay-tots" id="paymentsTotals"></div>
+        <div class="item-list" id="paymentsList"></div>
+      </div>
+      <div class="card" id="outsideCard" style="display:none; margin-bottom:18px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>Fiches hors famille</h2>
+            <p>Les fiches avec un montant qu'aucune famille budgétaire ne couvre.</p>
+          </div>
+        </div>
+        <div id="outsideTypes"></div>
+        <div class="item-list" id="outsideList"></div>
+      </div>
+      <div class="card" id="siteCostCard" style="display:none;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2>Coûts par site</h2>
+            <p id="siteCostSub"></p>
+          </div>
+        </div>
+        <div class="bud-list" id="siteCostRows"></div>
+      </div>
+    </section>
+
+    <!-- TAB: RENOUVELLEMENT IT -->
+    <section id="tab-renouvellement" class="tab-panel">
+      <div class="renew-grid" id="renewYears"></div>
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Plan de renouvellement du matériel</h2>
+            <p id="renewHint"></p>
+          </div>
+        </div>
+        <div class="item-list" id="renewList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: DEMANDES & INCIDENTS -->
+    <section id="tab-demandes" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Demandes & incidents</h2>
+            <p id="demandesStats">Ce que les collègues signalent.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="demandes"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('demandes')">+ Nouvelle demande</button>
+          </div>
+        </div>
+        <div class="filter-bar" id="demandesFilters">
+          <button type="button" class="chip active" onclick="setDemandesFilter('open', this)">Ouvertes</button>
+          <button type="button" class="chip" onclick="setDemandesFilter('waiting', this)">En attente prestataire</button>
+          <button type="button" class="chip" onclick="setDemandesFilter('resolved', this)">Résolues</button>
+          <button type="button" class="chip" onclick="setDemandesFilter('all', this)">Toutes</button>
+        </div>
+        <div class="item-list" id="demandesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: FACTURES -->
+    <section id="tab-factures" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Suivi des factures</h2>
+            <p>Les factures à récupérer, contrôler et transmettre à la comptabilité.</p>
+          </div>
+        </div>
+        <div class="filter-bar" id="invoiceFilters">
+          <button type="button" class="chip active" onclick="setInvoiceFilter('todo', this)">À récupérer</button>
+          <button type="button" class="chip" onclick="setInvoiceFilter('received', this)">À contrôler</button>
+          <button type="button" class="chip" onclick="setInvoiceFilter('checked', this)">À transmettre</button>
+          <button type="button" class="chip" onclick="setInvoiceFilter('gap', this)">Écarts</button>
+          <button type="button" class="chip" onclick="setInvoiceFilter('sent', this)">Transmises / payées</button>
+          <button type="button" class="chip" onclick="setInvoiceFilter('all', this)">Toutes</button>
+        </div>
+        <div class="item-list" id="invoicesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FLOTTE MATÉRIEL -->
+    <section id="tab-flotte" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Parc matériel</h2>
+            <p>Les ordinateurs, écrans et téléphones, achetés ou loués.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="flotte"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('flotte')">+ Ajouter un équipement</button>
+          </div>
+        </div>
+        <div class="item-list" id="flotteList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LICENCES & ACCÈS -->
+    <section id="tab-licences" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Licences logicielles</h2>
+            <p>Les abonnements logiciels, leurs sièges et leurs renouvellements.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="licences"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('licences')">+ Ajouter une licence</button>
+          </div>
+        </div>
+        <div class="notice-bar info" id="licSummary" style="display:none;"></div>
+        <div class="item-list" id="licencesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOCAUX & PRESTATAIRES -->
+    <section id="tab-locaux" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Prestataires des locaux</h2>
+            <p>Les prestataires qui font tourner les bureaux et leurs contrats.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="locaux"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('locaux')">+ Ajouter un prestataire / suivi</button>
+          </div>
+        </div>
+        <div class="item-list" id="locauxList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ÉVÉNEMENTIEL & COMM -->
+    <section id="tab-events" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Événements & communication interne</h2>
+            <p>Les événements internes et les communications à préparer.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="events"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('events')">+ Ajouter un événement / comm</button>
+          </div>
+        </div>
+        <div class="filter-bar" id="eventsFilters">
+          <button type="button" class="chip active" onclick="setEventsFilter('all', this)">Tous</button>
+          <button type="button" class="chip" onclick="setEventsFilter('upcoming', this)">À venir</button>
+          <button type="button" class="chip" onclick="setEventsFilter('prep', this)">En préparation</button>
+          <button type="button" class="chip" onclick="setEventsFilter('done', this)">Réalisés / Publiés</button>
+        </div>
+        <div class="item-list" id="eventsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CONTRATS & ADMIN -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Contrats & documents administratifs</h2>
+            <p>Les contrats et documents administratifs à suivre et à renouveler.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="vt" data-vt="admin"></div>
+            <button class="btn btn-primary edit-only" onclick="openItemModal('admin')">+ Ajouter un contrat / doc</button>
+          </div>
+        </div>
+        <div class="filter-bar" id="adminFilters">
+          <button type="button" class="chip active" onclick="setAdminFilter('all', this)">Tous</button>
+          <button type="button" class="chip" onclick="setAdminFilter('due90', this)">Échéance &lt; 90j</button>
+          <button type="button" class="chip" onclick="setAdminFilter('tacite', this)">Tacite reconduction</button>
+          <button type="button" class="chip" onclick="setAdminFilter('archived', this)">Résiliés / Archivés</button>
+        </div>
+        <div class="item-list" id="adminList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CHECKLISTS -->
+    <section id="tab-checklists" class="tab-panel">
+      <div class="card" style="margin-bottom:18px; padding:16px 20px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div class="mini-add edit-only" style="flex:1; min-width:260px; flex-wrap:wrap;">
+            <input type="text" class="form-control" id="newCollabName" list="collabSuggestions" placeholder="Collaborateur ou projet" style="flex:1; min-width:180px;" />
+            <select class="form-control" id="newCollabType" style="max-width:190px;" onchange="newChecklistTypeChanged()" aria-label="Modèle de checklist">
+              <option value="onboarding">Onboarding</option>
+              <option value="offboarding">Offboarding</option>
+              <option value="demenagement">Déménagement</option>
+              <option value="fournisseur">Renouvellement d'un contrat fournisseur</option>
+              <option value="absence">Départ en congés / semaine d’école</option>
+        <option value="affichages">Affichages obligatoires</option>
+              <option value="rgpd">RGPD & cybersécurité</option>
+              <option value="vierge">Checklist vierge</option>
+            </select>
+            <label class="new-cl-date"><span id="newCollabDateLabel">Date d'arrivée</span><input type="date" class="form-control" id="newCollabDate" title="Date d'arrivée" /></label>
+            <select class="form-control" id="newCollabContract" style="max-width:150px;" aria-label="Type de contrat"><option value="">Contrat…</option><option>CDI</option><option>CDD</option><option>Alternance</option><option>Stage</option><option>Freelance</option></select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addCollabChecklist()">+ Créer la checklist</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select class="form-control" id="ownerFilterSel" style="max-width:220px;" onchange="setOwnerFilter(this.value)" aria-label="Filtrer par responsable"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="hideDoneCheckBtn" onclick="toggleHideDone()">Masquer ce qui est terminé</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" id="checklistsGrid"></div>
+    </section>
+
+    <!-- Rubriques décrites dans le registre (générées au chargement) -->
+    <div id="genericPanels"></div>
+
+    <!-- TAB 7: PARAMÈTRES -->
+    <section id="tab-parametres" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Paramètres</h2>
+            <p>Régler l'outil, sauvegarder les données et préparer la vue lecteur.</p>
+          </div>
+        </div>
+        <div class="set-group edit-only">
+          <h3>Démonstration</h3>
+          <div class="item-list">
+          <div class="item-row">
+            <div class="item-main">
+              <span class="item-title">🎭 Explorer avec des données fictives</span>
+              <span class="item-sub" id="demoSettingsSub"></span>
+            </div>
+            <div id="demoSettingsBox" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          </div>
+          </div>
+        </div>
+        <div class="set-group edit-only">
+          <h3>L'outil</h3>
+          <div class="item-list">
+          <div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Personnaliser l'outil</span>
+              <span class="item-sub">Prénom, sites, devise, catégories et couleurs.</span>
+            </div>
+            <button class="btn btn-primary" id="openCustomizeBtn">Personnaliser</button>
+          </div>
+<div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Modules</span>
+              <span class="item-sub">Garder seulement les rubriques utiles : les autres disparaissent, leurs données restent.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openModulesModal()">Choisir</button>
+          </div>
+<div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Familles budgétaires</span>
+              <span class="item-sub">Le montant de chaque famille et le mois de début de l'année budgétaire.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openBudgetModal()">Régler</button>
+          </div>
+<div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Personnes</span>
+              <span class="item-sub">L’annuaire des collaborateurs, pour corriger un nom partout d’un coup.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openPeopleModal()">Ouvrir</button>
+          </div>
+<div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Modèles de checklists</span>
+              <span class="item-sub">Les étapes par défaut d’onboarding, d’offboarding et des autres modèles.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openTemplatesModal()">Modifier</button>
+          </div>
+          </div>
+        </div>
+        <div class="set-group">
+          <h3>Sauvegarde</h3>
+          <div class="item-list">
+          <div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">💾 Sauvegarde automatique (locale)</span>
+              <span class="item-sub" id="myBackupInfo">Sauvegarde automatique toutes les 5 minutes. 3 derniers backups conservés.</span>
+            </div>
+            <div id="myBackupBox" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="showBackupsModal()">📋 Voir les backups</button>
+            </div>
+          </div>
+<div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Sauvegarde manuelle</span>
+              <span class="item-sub">Une copie de toutes les données dans un fichier, à garder ou à restaurer. <b id="lastExportInfo"></b></span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" onclick="exportAllData()">Exporter</button>
+              <label class="btn btn-secondary edit-only" style="cursor:pointer;">
+                Importer
+                <input type="file" accept=".json" style="display:none;" onchange="importAllData(event)" />
+              </label>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="set-group">
+          <h3>Importer et exporter</h3>
+          <div class="item-list">
+          <div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Importer depuis Excel</span>
+              <span class="item-sub">Créer des fiches en collant un tableau copié depuis Excel ou Google Sheets.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="openImportModal()">Importer</button>
+          </div>
+<div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Export tableur (CSV)</span>
+              <span class="item-sub">Un fichier qui s’ouvre dans Excel ou Google Sheets.</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select class="form-control" id="csvType" style="max-width:240px;" aria-label="Rubrique à exporter"></select>
+              <button type="button" class="btn btn-secondary" onclick="exportCsv()">Exporter en CSV</button>
+            </div>
+          </div>
+<div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Agenda (Outlook, Google, Apple)</span>
+              <span class="item-sub">Les échéances des 12 prochains mois, à ajouter à l'agenda.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="exportIcs()">Exporter l'agenda</button>
+          </div>
+          </div>
+        </div>
+        <div class="set-group">
+          <h3>Partage et affichage</h3>
+          <div class="item-list">
+          <div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Version en lecture seule</span>
+              <span class="item-sub">Un fichier HTML à envoyer par mail ou Slack : il s'ouvre dans n'importe quel navigateur, sans compte, et rien ne peut y être modifié.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openShareModal()">Créer le fichier…</button>
+          </div>
+<div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Aperçu de la vue lecteur</span>
+              <span class="item-sub">Voir l’outil comme un lecteur, par exemple pendant un partage d’écran.</span>
+            </div>
+            <button class="btn btn-secondary" id="toggleRoleBtn" title="Aperçu lecteur">Vue : Édition</button>
+          </div>
+<div class="item-row">
+            <div class="item-main">
+              <span class="item-title">Thème de l'interface</span>
+              <span class="item-sub">Passer du mode clair au mode sombre.</span>
+            </div>
+            <button class="btn btn-secondary" id="toggleThemeBtn" title="Changer de thème">Thème</button>
+          </div>
+          </div>
+        </div>
+        <div class="set-group danger edit-only">
+          <h3>Zone sensible</h3>
+          <div class="item-list">
+          <div class="item-row edit-only">
+            <div class="item-main">
+              <span class="item-title">Réinitialiser les données</span>
+              <span class="item-sub">Effacer toutes les fiches, checklists et réglages de ce navigateur.</span>
+            </div>
+            <button class="btn btn-secondary" style="color: var(--danger-t);" onclick="resetAllData()">Tout effacer</button>
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: IMPORT DEPUIS EXCEL -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal" style="max-width:820px;">
+      <div class="modal-head">
+        <h3>Importer depuis Excel</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('importModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:14px;">Dans Excel ou Google Sheets, sélectionner le tableau <b>avec la ligne de titres</b>, le copier (Ctrl+C / Cmd+C) et le coller ci-dessous. Un fichier CSV fonctionne aussi. Les dates (31/12/2026), les montants (1 234,50 €) et les statuts sont reconnus.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Rubrique de destination</label>
+          <select class="form-control" id="impType" onchange="impTypeChanged()"></select>
+        </div>
+        <div class="form-group">
+          <label>Ou un fichier CSV</label>
+          <input type="file" class="form-control" id="impFile" accept=".csv,.txt,.tsv,.xlsx,.xls" onchange="readImportFile(event)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Coller les lignes ici</label>
+        <textarea class="form-control" id="impText" rows="5" placeholder="Nom&#9;Collaborateur&#9;N° de série&#9;Date d'achat" oninput="clearTimeout(window.__impT); window.__impT = setTimeout(analyseImport, 250)"></textarea>
+      </div>
+      <label class="check-line"><input type="checkbox" id="impSkipDup" checked onchange="renderImport()" /> Ignorer les lignes déjà présentes (même nom et même personne, ou même n° de série / de badge)</label>
+      <div id="impPreview" style="display:grid; gap:10px; margin-top:12px;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+        <button type="button" class="btn btn-primary" id="impGo" style="display:none;" onclick="runImport()">Importer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRÉER / MODIFIER UN ÉLÉMENT -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="itemModalTitle">Nouvel élément</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('itemModal')">Fermer</button>
+      </div>
+      <form id="itemForm">
+        <fieldset class="plain" id="itemFieldset">
+        <input type="hidden" id="itemId" />
+        <input type="hidden" id="itemType" />
+        <p class="type-hint" id="typeHint" style="display:none;"></p>
+        <div class="form-group" id="siteGroup" style="display:none;">
+          <label>Site</label>
+          <select class="form-control" id="itemSite"></select>
+        </div>
+        <div class="form-group" id="collabGroup">
+          <label id="collabLabel">Collaborateur (optionnel)</label>
+          <select class="form-control" id="itemCollabSel" onchange="collabSelChanged()"></select>
+          <input type="text" class="form-control" id="itemCollab" placeholder="Nom de la nouvelle personne" style="display:none; margin-top:8px;" oninput="newPersonHint()" />
+          <div class="item-sub" id="itemCollabHint" style="display:none; margin-top:6px;"></div>
+          <datalist id="collabSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Nom / Désignation</label>
+          <input type="text" class="form-control" id="itemName" required placeholder="Ex : MacBook Pro M3, Écran 27&quot;, iPhone..." />
+          <div class="dup-warn" id="dupWarn"></div>
+        </div>
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select class="form-control" id="itemCategory"></select>
+        </div>
+        <div class="form-group">
+          <label>Statut</label>
+          <select class="form-control" id="itemStatus"></select>
+        </div>
+        <div id="blockedFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div class="form-group">
+            <label>Bloqué par</label>
+            <select class="form-control" id="itemBlockedBy">
+              <option value="">Choisir un motif…</option>
+              <option value="Prestataire / outil externe">Prestataire / outil externe</option>
+              <option value="Validation DPO / Juridique">Validation DPO / Juridique</option>
+              <option value="Décision N+1">Décision N+1</option>
+              <option value="Décision COO / direction">Décision COO / direction</option>
+              <option value="Décision en attente">Décision en attente (décideur à préciser)</option>
+              <option value="Budget">Budget</option>
+              <option value="Dépendance interne">Dépendance interne</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Précision sur le blocage</label>
+            <input type="text" class="form-control" id="itemBlockedNote" placeholder="Par qui, par quoi ?" />
+          </div>
+        <div class="form-group" id="itemRelanceGroup"><label>Prochaine relance</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" class="form-control" id="itemRelance" style="flex:1;min-width:150px" /><select class="form-control" id="itemRelanceCh" aria-label="Canal de la relance" style="flex:1;min-width:150px"><option value="">Canal…</option><option>mail</option><option>téléphone</option><option>portail</option><option>en personne</option></select></div></div>
+        </div>
+        <div class="form-group" id="urgencyGroup">
+          <label>Urgence (pour la liste « À traiter »)</label>
+          <select class="form-control" id="itemUrgency">
+            <option value="none">Aucune</option>
+            <option value="high">Haute</option>
+            <option value="med">Moyenne</option>
+            <option value="low">Basse</option>
+          </select>
+        </div>
+        <div id="genericFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;"></div>
+        <div id="offersBox" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--text-muted);">Devis reçus</label>
+          <div id="offersList"></div>
+          <div class="offer-add edit-only">
+            <input type="text" class="form-control" id="offProvider" placeholder="Prestataire" />
+            <input type="number" min="0" step="any" class="form-control" id="offPrice" placeholder="Prix €" />
+            <input type="text" class="form-control" id="offDelay" placeholder="Délai" />
+            <div class="wide"><input type="text" class="form-control" id="offNote" placeholder="Conditions, remarques (optionnel)" /><button type="button" class="btn btn-secondary btn-sm" onclick="addOffer()">Ajouter</button></div>
+          </div>
+        </div>
+        <div id="demandesFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Lieu / pièce</label>
+              <input type="text" class="form-control" id="itemLocation" placeholder="Ex : Salle Jupiter, 2e étage…" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Prestataire contacté</label>
+              <input type="text" class="form-control" id="itemProvider" list="supplierNames" placeholder="Ex : Dalkia — ticket #4521" />
+            </div>
+          </div>
+        </div>
+        <div id="eventsFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Date de l'événement / diffusion</label>
+              <input type="date" class="form-control" id="itemEventDate" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Lieu ou Canal</label>
+              <input type="text" class="form-control" id="itemEventLocation" placeholder="Ex : Bureaux, Slack #general..." />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Participants (optionnel)</label>
+              <input type="number" min="0" class="form-control" id="itemEventParticipants" placeholder="Ex : 45" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Invitations / Diffusion</label>
+              <select class="form-control" id="itemEventInviteStatus">
+                <option value="">Non précisé</option>
+                <option value="Invitation non envoyée">Invitation non envoyée</option>
+                <option value="Envoyée">Envoyée</option>
+                <option value="Relance faite">Relance faite</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label data-cur>Budget prévu (€)</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="itemEventBudget" placeholder="Ex : 2000.00" />
+            </div>
+          </div>
+        </div>
+        <div id="licencesFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Date de renouvellement</label>
+              <input type="date" class="form-control" id="itemLicDueDate" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Renouvellement</label>
+              <select class="form-control" id="itemLicRenewalType">
+                <option value="">Non précisé</option>
+                <option value="Tacite reconduction">Tacite reconduction</option>
+                <option value="Terme fixe">Terme fixe</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="adminFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Date d'échéance / renouvellement</label>
+              <input type="date" class="form-control" id="itemDueDate" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Renouvellement</label>
+              <select class="form-control" id="itemRenewalType">
+                <option value="">Non précisé</option>
+                <option value="Tacite reconduction">Tacite reconduction</option>
+                <option value="Terme fixe">Terme fixe</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+            <label>Contact interlocuteur (nom, e-mail ou tél.)</label>
+            <input type="text" class="form-control" id="itemContact" list="supplierNames" placeholder="Ex : Jean Dupont — j.dupont@axa.fr" />
+          </div>
+        </div>
+        <div id="noticeFields" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-muted);">Préavis de résiliation</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" min="0" step="1" class="form-control" id="itemNoticeValue" placeholder="Ex : 3" style="max-width:120px;" />
+            <select class="form-control" id="itemNoticeUnit" style="max-width:140px;">
+              <option value="mois">mois</option>
+              <option value="jours">jours</option>
+            </select>
+          </div>
+          <div class="item-sub" id="noticePreview" style="margin-top:6px;">Avec une date d'échéance, l'alerte part de la date limite pour résilier.</div>
+        </div>
+        <div class="form-group" id="costGroup">
+          <label id="costLabel">Montant / Coût</label>
+          <div class="cost-row">
+            <input type="number" step="0.01" min="0" class="form-control" id="itemCost" placeholder="Ex : 150" />
+            <select class="form-control" id="itemCurrency" aria-label="Devise">
+              <option value="EUR">€</option>
+              <option value="USD">$</option>
+              <option value="GBP">£</option>
+            </select>
+            <select class="form-control" id="itemCostPeriod" style="max-width:140px; display:none;">
+              <option value="Ponctuel">Ponctuel</option>
+              <option value="Mensuel">Mensuel</option>
+              <option value="Trimestriel">Trimestriel</option>
+              <option value="Annuel">Annuel</option>
+            </select>
+          </div>
+          <div class="budget-explain" id="budgetExplain"></div>
+        </div>
+        <div id="budgetFields" style="padding:12px; border-radius:14px; background:var(--surface-2); margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            <div class="form-group" style="margin-bottom:0;" id="expenseDateGroup">
+              <label id="expenseDateLabel">Date de la dépense</label>
+              <input type="date" class="form-control" id="itemExpenseDate" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Facture</label>
+              <select class="form-control" id="itemInvoiceStatus">
+                <option value="">Non suivie</option>
+                <option value="Attendue">Attendue</option>
+                <option value="Reçue">Reçue (à contrôler)</option>
+                <option value="Contrôlée – conforme">Contrôlée – conforme</option>
+                <option value="Contrôlée – écart">Contrôlée – écart</option>
+                <option value="Transmise à la compta">Transmise à la compta</option>
+                <option value="Payée">Payée</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Remarque sur la facture</label>
+              <input type="text" class="form-control" id="itemInvoiceNote" placeholder="Ex : écart de 40 € sur le forfait" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Famille budgétaire</label>
+              <select class="form-control" id="itemBudgetLine"></select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group linked-box" id="itemLinked" style="display:none;"></div>
+        <datalist id="supplierNames"></datalist>
+        <div class="form-group">
+          <label>Notes</label>
+          <input type="text" class="form-control" id="itemNotes" placeholder="Numéro de série, contact astreinte, date..." />
+        </div>
+        <div class="form-group" id="itemArchivedGroup" style="display:none;"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="itemArchived" /> Pièce archivée (rangée dans le Drive)</label><span class="item-sub">Nom du fichier : AAAA-MM_Type_Fournisseur_Objet.pdf, dans le dossier du contrat. Ajoute son lien dans les liens de la fiche.</span></div>
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin-bottom:0;">Sous-tâches</label>
+            <button type="button" class="btn btn-secondary btn-sm edit-only" id="addEventTemplateTasksBtn" style="display:none; padding:3px 10px; font-size:11.5px;" onclick="addEventTemplateTasks()">+ Ajouter les étapes types</button>
+          </div>
+          <div class="mini-list" id="modalTasksList"></div>
+          <div class="mini-add edit-only">
+            <input type="text" class="form-control" id="newModalTask" placeholder="Ajouter une sous-tâche…" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addModalTask()">Ajouter</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="modalLinksLabel">Liens utiles (facture, contrat, ticket…)</label>
+          <div class="mini-list" id="modalLinksList"></div>
+          <div class="mini-add edit-only">
+            <input type="text" class="form-control" id="newModalLinkLabel" placeholder="Titre" style="max-width:140px;" />
+            <input type="url" class="form-control" id="newModalLinkUrl" placeholder="https://…" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addModalLink()">Ajouter</button>
+          </div>
+        </div>
+        </fieldset>
+        <div class="edit-only" style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:18px;">
+          <button type="button" class="btn btn-secondary" id="deleteItemBtn" style="margin-right:auto; color: var(--danger-t); display:none;">Supprimer</button>
+          <button type="button" class="btn btn-secondary" id="dupBtn" style="display:none;">Dupliquer</button>
+          <button type="button" class="btn btn-secondary" id="dupYearBtn" style="display:none;" title="Copie avec toutes les dates décalées d'un an">Dupliquer pour l'an prochain</button>
+          <button type="button" class="btn btn-secondary" id="saveAndAddAnotherBtn" onclick="saveItemAndAddAnother()">Enregistrer &amp; ajouter un autre</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONNALISER SANS CODE -->
+  <div class="modal-backdrop" id="customizeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Personnaliser l'outil</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('customizeModal')">Fermer</button>
+      </div>
+      <form id="customizeForm">
+        <div class="form-group">
+          <label>Prénom <span class="item-sub">(pour « Bonjour … » dans le bandeau)</span></label>
+          <input type="text" class="form-control" id="cfgFirstName" placeholder="Ex : Julie" />
+        </div>
+        <div class="form-group">
+          <label>Photo du bandeau <span class="item-sub">(à gauche du « Bonjour », sur la Synthèse)</span></label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="hero-photo cfg-photo" id="cfgPhotoPreview"></span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="pickHeroPhoto()">Choisir une photo</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cfgPhotoRemove" onclick="removeHeroPhoto()">Retirer</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Titre de l'outil <span class="item-sub">(onglet du navigateur, impressions)</span></label>
+          <input type="text" class="form-control" id="cfgTitle" />
+        </div>
+        <div class="form-group">
+          <label>Sous-titre</label>
+          <input type="text" class="form-control" id="cfgSubtitle" />
+        </div>
+        <div class="form-group">
+          <label>Sites (séparés par des virgules)</label>
+          <input type="text" class="form-control" id="cfgSites" placeholder="Ex : Paris, Madrid, Barcelone" />
+          <span class="item-sub" style="display:block; margin-top:4px;">Avec au moins un site, chaque fiche peut être rattachée à un site et un filtre apparaît en haut. Une fiche sans site vaut pour tout le groupe.</span>
+        </div>
+        <div class="form-group">
+          <label>Devise des budgets</label>
+          <select class="form-control" id="cfgCurrency" style="max-width:220px;">
+            <option value="EUR">Euro (€)</option>
+            <option value="USD">Dollar ($)</option>
+            <option value="GBP">Livre sterling (£)</option>
+          </select>
+        </div>
+        <div class="detail-label" style="margin:18px 0 10px;">Catégories (séparées par des virgules)</div>
+        <div id="cfgCatsBox"></div>
+        <div class="form-group">
+          <label>Couleurs de l'interface</label>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
+            <div>
+              <span class="item-sub" style="display:block; margin-bottom:4px;">Principale</span>
+              <input type="color" class="form-control" id="cfgColor1" style="height:42px; padding:4px; cursor:pointer;" />
+            </div>
+            <div>
+              <span class="item-sub" style="display:block; margin-bottom:4px;">Secondaire</span>
+              <input type="color" class="form-control" id="cfgColor2" style="height:42px; padding:4px; cursor:pointer;" />
+            </div>
+            <div>
+              <span class="item-sub" style="display:block; margin-bottom:4px;">Tertiaire</span>
+              <input type="color" class="form-control" id="cfgColor3" style="height:42px; padding:4px; cursor:pointer;" />
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+          <button type="button" class="btn btn-secondary" style="margin-right:auto;" onclick="resetColors()">Couleurs par défaut</button>
+          <button type="submit" class="btn btn-primary">Appliquer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTAGER UNE VUE LECTEUR -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Version en lecture seule</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('shareModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:16px;">Un fichier HTML est téléchargé, à envoyer par mail ou Slack. Il s'ouvre dans n'importe quel navigateur, sans compte, et rien ne peut y être modifié. C'est une photo des données à cet instant : pour une mise à jour, recréer le fichier et le renvoyer. Déposé sur Google Drive, il doit être téléchargé avant d'être ouvert.</p>
+      <div class="detail-label" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">Rubriques à inclure
+        <span style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" onclick="sharePreset('direction')">Préréglage « Point direction »</button><button type="button" class="btn btn-secondary btn-sm" onclick="sharePreset('all')">Tout cocher</button></span>
+      </div>
+      <div class="share-grid" style="margin-bottom:16px;">
+        <div id="shareSections" style="display:contents;"></div>
+        <label class="share-opt"><input type="checkbox" id="shareChecklists" /> Checklists RH</label>
+      </div>
+      <div class="detail-label">Informations à inclure</div>
+      <div style="display:grid; gap:8px;">
+        <label class="share-opt"><input type="checkbox" id="shareCosts" checked /> <span>Montants et budgets</span></label>
+        <label class="share-opt"><input type="checkbox" id="shareNotes" /> <span>Notes, contacts, précisions de blocage et liens<br /><span class="item-sub">Décoché par défaut : ce sont souvent des infos de travail perso.</span></span></label>
+      </div>
+      <div id="liveShareBox" style="display:none; margin-top:18px; padding:14px; border-radius:14px; background:var(--surface-2);">
+        <div class="detail-label">Partage en direct</div>
+        <p class="item-sub" id="liveShareStatus" style="margin-bottom:10px;"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="liveShareOnBtn" onclick="enableLiveShare()">Activer le partage en direct</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="liveShareOffBtn" onclick="disableLiveShare()" style="color: var(--danger-t);">Arrêter</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" onclick="generateReaderFile()">Télécharger le fichier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MODULES -->
+  <div class="modal-backdrop" id="modulesModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <h3>Modules</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('modulesModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:14px;">Cocher les rubriques utiles à l'entreprise. Synthèse et Calendrier sont toujours là. Décocher masque la rubrique partout (navigation, alertes, budgets, recherche, partage) sans effacer ses données.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('essentiel')">Configuration Essentiel</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('complet')">Tout activer (sauf Parc auto et PV)</button>
+      </div>
+      <div id="modulesBody"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="saveModules()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONNES -->
+  <div class="modal-backdrop" id="peopleModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <h3>Personnes</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('peopleModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:14px;">Chaque fiche et chaque onboarding ou offboarding est relié à une personne de cette liste. Corriger un nom ici : il change partout. Deux personnes du même nom ? Ajouter un complément (service, site) pour les distinguer. Un doublon (« J. Martin » et « Julie Martin ») ? Choisir « Fusionner dans… ». Le bouton 👤 ouvre la fiche de la personne : tout ce qu'elle détient et ses checklists. Rien de sensible ici : ni santé, ni salaire, ni coordonnées bancaires, ni adresse personnelle.</p>
+      <div id="peopleHint" class="item-sub" style="margin-bottom:8px; color:var(--warning, #d97706);"></div>
+      <div id="peopleRows" style="display:grid; gap:8px; margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="addPerson()">+ Ajouter une personne</button>
+      <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+        <button type="button" class="btn btn-primary" onclick="savePeople()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: FAMILLES BUDGÉTAIRES -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-head">
+        <h3>Familles budgétaires</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('budgetModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:14px;">Une famille budgétaire, c'est un poste du budget (loyers, logiciels, fournitures…). Pour chacune : son rythme (même montant chaque mois, un montant par trimestre, ou un échéancier mois par mois), puis les rubriques dont les fiches l'alimentent. Sur chaque fiche, la famille peut aussi être choisie à la main.</p>
+      <div class="form-group fy-box">
+        <label>L'année budgétaire commence en</label>
+        <div class="fy-row">
+          <div class="seg-sm" id="fyChoice">
+            <button type="button" data-m="1" onclick="setFiscalStart(1)">Janvier</button>
+            <button type="button" data-m="2" onclick="setFiscalStart(2)">Février</button>
+            <button type="button" data-m="3" onclick="setFiscalStart(3)">Mars</button>
+          </div>
+          <select class="form-control" id="cfgFiscalStart" style="max-width:170px; display:none;" onchange="budgetDraftChanged()" aria-label="Autre mois"></select>
+          <button type="button" class="link-btn" id="fyOther" onclick="showOtherFiscal()">Autre mois…</button>
+        </div>
+        <p class="item-sub" id="fyPreview" style="margin:6px 0 0;"></p>
+      </div>
+      <div id="budgetEditRows"></div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="addBudgetLine()">+ Ajouter une famille</button>
+      <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+        <button type="button" class="btn btn-primary" onclick="saveBudgets()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECHERCHE -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Rechercher</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('searchModal')">Fermer</button>
+      </div>
+      <input type="search" class="form-control" id="searchInput" placeholder="Rechercher une fiche, une personne, un prestataire…" autocomplete="off" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: RÉCAP HEBDO -->
+  <div class="modal-backdrop" id="recapModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Récap de la semaine</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('recapModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:10px;">Généré à partir des fiches et checklists, à retoucher si besoin avant de le copier dans Slack ou un mail.</p>
+      <textarea class="form-control recap-text" id="recapText"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="openRecap()">Régénérer</button>
+        <button type="button" class="btn btn-primary" onclick="copyRecap()">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MODÈLES DE CHECKLISTS -->
+  <div class="modal-backdrop" id="templatesModal">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <h3>Modifier les modèles de checklists</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('templatesModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:14px;">Adapter les étapes proposées lors de la création d'une nouvelle checklist. Les checklists déjà créées ne sont pas modifiées. Une étape qui commence par « J-15 : », « Jour J : » ou « J+30 : » est datée automatiquement à partir de la date de référence de la checklist (date d'arrivée, dernier jour…).</p>
+      <div class="form-group">
+        <label>Modèle à modifier</label>
+        <select class="form-control" id="tplTypeSelect" onchange="renderTemplateEditor()">
+          <option value="onboarding">Onboarding</option>
+          <option value="offboarding">Offboarding</option>
+          <option value="demenagement">Déménagement</option>
+          <option value="fournisseur">Renouvellement d'un contrat fournisseur</option>
+          <option value="affichages">Affichages obligatoires</option>
+          <option value="rgpd">RGPD &amp; cybersécurité</option>
+        </select>
+      </div>
+      <div id="tplRows" style="display:grid; gap:8px; margin-bottom:12px; max-height:48vh; overflow-y:auto; padding-right:4px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addTemplateStep()">+ Ajouter une étape</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="color: var(--danger-t);" onclick="resetTemplateType()">Réinitialiser ce modèle</button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveTemplateEditor()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORTER -->
+  <div class="modal-backdrop" id="snoozeModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Reporter à une date</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('snoozeModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:12px;">Le sujet quitte la liste « À traiter » et y revient tout seul à la date choisie.</p>
+      <p style="font-weight:700; margin-bottom:12px;" id="snoozeWhat"></p>
+      <div class="filter-bar" id="snoozeQuick"></div>
+      <div class="form-group">
+        <label>Revenir le</label>
+        <input type="date" class="form-control" id="snoozeDate" oninput="snoozeCheck()" />
+      </div>
+      <div class="be-warn" id="snoozeWarn" style="display:none; margin-bottom:10px;"></div>
+      <div class="type-hint" id="snoozeCount" style="display:none;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="confirmSnooze()">Reporter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHE PERSONNE -->
+  <div class="modal-backdrop" id="personModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-head">
+        <h3 id="personTitle">Fiche personne</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('personModal')">Fermer</button>
+      </div>
+      <div id="personBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMATION -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width:420px;">
+      <h3 id="confirmTitle" style="margin-bottom:10px;">Confirmer</h3>
+      <p class="item-sub" id="confirmText" style="margin-bottom:18px; font-size:14px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" id="confirmCancel">Annuler</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUPS -->
+  <div class="modal-backdrop" id="backupsModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>Sauvegardes automatiques</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('backupsModal')">Fermer</button>
+      </div>
+      <p class="item-sub" style="margin-bottom:16px;">Les 3 dernières sauvegardes automatiques (toutes les 5 minutes). Restaure une version précédente si besoin.</p>
+      <div id="backupsList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Espaces"></nav>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script id="snapshotData" type="application/json" data-app></script>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Enregistrement du service worker pour la PWA (mode hors-ligne)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then((reg) => console.log('Service Worker enregistré:', reg.scope))
+          .catch((err) => console.log('Erreur Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>
